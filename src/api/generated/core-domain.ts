@@ -53,7 +53,7 @@ export interface paths {
         };
         /**
          * Read an authorized immutable commercial manifest
-         * @description Owner/admin or a holder whose existing purchase/copy references the release only. Other callers receive 404. Resolve historical immutable references after withdrawal; never substitute the latest manifest. This read does not deliver protected lesson content or update the caller copy.
+         * @description An admin, the item's current owner, the owner recorded in the release, or a holder whose existing purchase references the release only. Other callers receive 404. Works whatever the rollout state, and after the item is deleted or its ownership corrected. Returns the stored immutable manifest, never one rebuilt from current content or the latest manifest. This read does not deliver protected lesson content or update the caller copy.
          */
         get: operations["getCommercialRelease"];
         put?: never;
@@ -95,7 +95,7 @@ export interface paths {
         put?: never;
         /**
          * Correct authoritative ownership as an administrator
-         * @description Backend-resolved admin only; the item's owner and every other caller get 403. Verify legal/creator evidence and expected_revision against the current ownership revision; append provenance correction without rewriting original creator or transferring existing financial obligations. Returns 403 while the content-ownership rollout is OFF. CMS/user claims cannot establish ownership. Same-intent retry returns the original result; conflicting reuse or stale revision returns 409. Durable audit failure prevents mutation.
+         * @description Backend-resolved admin only; the item's owner and every other caller get 403. Verify legal/creator evidence and expected_revision against the current ownership revision; append provenance correction without rewriting original creator or transferring existing financial obligations. Returns 403 while the content-ownership rollout is OFF. CMS/user claims cannot establish ownership. Same-intent retry returns the original result; conflicting reuse or stale revision returns 409. Durable audit failure prevents mutation. owner_kind teacher must name a core user whose role is teacher or admin; a student or unknown user returns 400. A deleted item returns 404.
          */
         post: operations["correctCommercialOwnership"];
         delete?: never;
@@ -115,7 +115,7 @@ export interface paths {
         put?: never;
         /**
          * Freeze validated commercial dependency references
-         * @description Registered owner or admin only. Validate existing content revision and complete transitive dependency graph, reject cycles, missing rights, stale critical metadata and unsupported third-party dependencies. Platform premium exercises in a paid teacher path are recorded as platform_premium dependencies, covered by the platform commission on each sale without a separate license. Check each referenced revision. Concurrent same-intent publication creates one immutable manifest. This operation does not publish a path, alter course checkpoints or update learner copies; existing authoring/update endpoints retain their semantics. A changed manifest invalidates new-sale validation until rechecked.
+         * @description The item's current owner or an admin only; anyone else, and every caller while the content-versions rollout is OFF, gets 403. Releases the item and every transitive dependency (a course's published-version paths, a path's lessons, a lesson's exercises) in one transaction, reusing a dependency's latest release when its content digest is unchanged. A path must be published, and a course or lesson must have a published version, as the item or as a dependency; unresolved ownership anywhere in the graph, or a stale expected_revision, returns 409. A dependency with another rights holder returns 409 naming it until commercial validation adds reuse permissions, platform_premium dependencies, cycle checks and revalidation after a dependency changes. When the manifest digest equals the latest release's, nothing is created and that release is returned, so identical and concurrent publications converge on one release. This operation does not publish a path, alter course checkpoints or update learner copies; existing authoring/update endpoints retain their semantics.
          */
         post: operations["publishCommercialRelease"];
         delete?: never;
@@ -197,7 +197,7 @@ export interface paths {
         };
         /**
          * Read authoritative commercial content
-         * @description Registered content owner or admin only; other callers receive 404. content_kind must be course, path, content_node or exercise. Public editorial metadata is not ownership proof. sale_blockers lists, for the caller, why a paid change or new sale would be refused now, including new_sales_paused when the rollout denies it; the teacher UI mirrors it (MOT-130).
+         * @description Registered content owner or admin only; other callers receive 404. content_kind must be course, path, content_node or exercise. Public editorial metadata is not ownership proof. sale_blockers lists, for the caller, why a paid change or new sale would be refused now, including new_sales_paused when the rollout denies it; the teacher UI mirrors it (MOT-130). A deleted item returns 404, although its ownership history is kept as evidence.
          */
         get: operations["getCommercialContent"];
         put?: never;
@@ -9301,7 +9301,7 @@ export interface components {
             release_id: string;
             /** @description Stable sale scope. */
             content: components["schemas"]["ContentRef"];
-            /** @description Monotonic manifest revision for this content. */
+            /** @description Manifest revision for this content, 1 for its first release and one more for each new manifest; an unchanged republication creates none. */
             revision: number;
             /** @description Digest of canonical immutable manifest including dependency and rights references. */
             manifest_sha256: string;
@@ -9319,9 +9319,9 @@ export interface components {
             evidence_entry_id: string;
             /** @description Immutable reviewed ownership snapshot at commercial publication. */
             ownership: components["schemas"]["Ownership"];
-            /** @description Immutable digest of the referenced content state. */
+            /** @description Immutable digest of the item's learner-visible state when released. */
             content_sha256: string;
-            /** @description Existing core version reference where one exists; null for live path content, whose digest is captured. */
+            /** @description The released published version of a course or lesson; null for a path or an exercise, which have no versions and whose digest is captured. */
             core_version_ref: string | null;
             /** @description Complete validated dependency records, including transitive rights evidence. */
             dependencies: components["schemas"]["Dependency"][];
@@ -9450,7 +9450,7 @@ export interface components {
         };
         /** @description Validate and freeze the current dependency manifest without updating existing learner copies. */
         PublishRelease: {
-            /** @description Observed commercial revision. */
+            /** @description Observed commercial revision (CommercialContent.revision), not a manifest revision. */
             expected_revision: number;
             /** @description Attributable commercial manifest-publication reason. */
             reason: string;
@@ -9577,7 +9577,7 @@ export interface components {
         CommercialContent: {
             /** @description Reviewed ownership/provenance. */
             ownership: components["schemas"]["Ownership"];
-            /** @description Optimistic commercial state revision. */
+            /** @description Optimistic commercial state revision, 1 until the item's first release and one more each time a new release becomes its latest. */
             revision: number;
             /**
              * @description New-acquisition state; withdrawal never deletes prior grants.
@@ -10425,7 +10425,8 @@ export interface components {
          *     - heard_progression:<progression key> — a drill progression of 2 to 4 bars recognised by
          *       ear. The key is picked each time.
          *     - heard_chord_quality:<quality> — a chord's quality recognised by ear, one chord heard
-         *       alone: major, minor, dominant7, diminished or augmented. The root is picked each time.
+         *       alone: major, minor, dominant7, minor7, major7, diminished or augmented. The root is
+         *       picked each time.
          *     - chord_voicing:<diagram id> — playing one chord voicing cleanly, untimed.
          *     - root_fifth:<layout instrument id>:<chord> — playing a chord's root and fifth on a bass
          *       layout, cleanly, a half note each at a tempo.
@@ -10672,15 +10673,17 @@ export interface components {
              *     those are too few, progressions the server makes up by changing one of its bars. A
              *     made-up one is offered as the progression it would be if an admin created it: its key,
              *     its name (its numerals joined by –) and its chart. A heard chord quality offers major,
-             *     minor and dominant7 until the student is fluent on the item, then diminished and
-             *     augmented too, in that order rather than shuffled.
+             *     minor and dominant7 until the student is fluent on all three; minor7, major7,
+             *     diminished and augmented are not asked before then. From then on it offers four: the
+             *     item's own, its closest look-alike and two others at random, in the order major, minor,
+             *     dominant7, minor7, major7, diminished, augmented rather than shuffled.
              */
             options: {
                 /**
                  * @description The option as the response sends it back: a chord symbol, a numeral, a function, a
                  *     progression key, a chart (its chord symbols one per bar, separated by single
-                 *     spaces), or a chord quality (major, minor, dominant7, diminished, augmented), by
-                 *     way.
+                 *     spaces), or a chord quality (major, minor, dominant7, minor7, major7, diminished,
+                 *     augmented), by way.
                  */
                 value: string;
                 /**

@@ -36,7 +36,7 @@ const WAYS: GeneratedWay[] = [
 ]
 
 /** The qualities a chord heard alone is named by, in the order its options show them. */
-export const HEARD_CHORD_QUALITIES = ['major', 'minor', 'dominant7', 'diminished', 'augmented'] as const
+export const HEARD_CHORD_QUALITIES = ['major', 'minor', 'dominant7', 'minor7', 'major7', 'diminished', 'augmented'] as const
 
 /** Whether a value read from elsewhere is a way a generated question is asked. */
 export function isGeneratedWay(value: string): value is GeneratedWay {

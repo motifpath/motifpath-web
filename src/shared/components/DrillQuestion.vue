@@ -58,6 +58,8 @@ export interface DrillQuestionView {
   /** The cadence or progression a question plays. */
   progression?: { source: ProgressionSource; bars: (string | null)[]; subtitle: string }
   options: DrillQuestionOption[]
+  /** A locked row under the options saying more will be offered later, such as more kinds of chord; none when nothing more is to come. */
+  moreLater?: string
 }
 
 /** What a question's answer sends back. */
@@ -195,6 +197,7 @@ function answer(value: string | null) {
     <DrillOptionGrid
       :kind="layout.options"
       :options="options"
+      :more-later="view.moreLater"
       :instrument="instrument"
       :reveal="reveal"
       :locked="!complete || soundMissing || awaitingSound"
