@@ -14,6 +14,9 @@ import type { GeneratedQuestion, ProgressionCatalog } from '@/shared/utils/gener
 import { musicKeyMessage, numeralLabel } from '@/shared/utils/musicKey'
 import { musicKeyOf } from '@/shared/utils/harmony'
 
+/** How many qualities a heard chord question offers once every kind is asked. */
+const FOUR_QUALITIES = 4
+
 type Item = components['schemas']['PracticeSessionItem']
 type Question = components['schemas']['GeneratedChoiceQuestion']
 type Diagram = components['schemas']['Diagram']
@@ -219,6 +222,8 @@ export function useGeneratedQuestion(item: MaybeRefOrGetter<Item>) {
       }
     })
     const chordsOfKey = q.way === 'numeral_to_chord' || q.way === 'function_to_chord'
+    // Only the first three qualities are offered until the student is fluent on them all.
+    const moreQualitiesLater = q.way === 'chord_quality_by_ear' && options.length < FOUR_QUALITIES
     const isChart = toValue(item).kind === 'chart_progression'
     return {
       way: q.way,
@@ -228,6 +233,7 @@ export function useGeneratedQuestion(item: MaybeRefOrGetter<Item>) {
       chart: q.chart.length > 0 ? q.chart.map(chordOf) : undefined,
       progression: playback.value ? progressionOf(playback.value) : undefined,
       options,
+      moreLater: moreQualitiesLater ? t('sessionGeneratedChoice.moreKindsLater') : undefined,
     }
   })
 

@@ -416,14 +416,44 @@ describe('useGeneratedQuestion', () => {
       expect(progression.subtitle).toBe('One chord, alone')
       expect(progression.source.chords.map((diagram) => diagram.diagram_id)).toEqual([boxId('Am')])
       expect(question.view.value!.context).toBeUndefined()
-      expect(question.view.value!.options.map((option) => option.label)).toEqual(['Major', 'Minor', 'With a seventh (7)'])
+      expect(question.view.value!.options.map((option) => option.label)).toEqual(['Major', 'Minor', 'Dominant seventh (7)'])
     })
 
-    it('names diminished and augmented too once offered', async () => {
-      const question = setUp(quality('augmented', ['major', 'minor', 'dominant7', 'diminished', 'augmented']))
+    it('while three qualities are offered, says more kinds unlock later', async () => {
+      const question = setUp(quality('minor', ['major', 'minor', 'dominant7']))
       await flushPromises()
 
-      expect(question.view.value!.options.map((option) => option.label)).toEqual(['Major', 'Minor', 'With a seventh (7)', 'Diminished', 'Augmented'])
+      expect(question.view.value!.moreLater).toBe('More kinds unlock later')
+    })
+
+    it('once four are offered, names each by name and says nothing more is to come', async () => {
+      const question = setUp(quality('minor7', ['minor', 'dominant7', 'minor7', 'major7']))
+      await flushPromises()
+
+      expect(question.view.value!.options.map((option) => option.label)).toEqual([
+        'Minor',
+        'Dominant seventh (7)',
+        'Minor seventh (m7)',
+        'Major seventh (maj7)',
+      ])
+      expect(question.view.value!.moreLater).toBeUndefined()
+    })
+
+    it('names diminished and augmented too', async () => {
+      const question = setUp(quality('augmented', ['major', 'minor7', 'diminished', 'augmented']))
+      await flushPromises()
+
+      expect(question.view.value!.options.map((option) => option.label)).toEqual(['Major', 'Minor seventh (m7)', 'Diminished', 'Augmented'])
+    })
+
+    it('a question of another way says nothing of more kinds, however few its options', async () => {
+      const question = setUp(
+        item('diatonic_chord:G:vi', { way: 'numeral_to_chord', numeral: 'vi', drawn_as: 'chord_boxes', options: chordOptions('Em', 'D', 'C'), voicings: boxes('Em', 'D', 'C') }),
+      )
+      await flushPromises()
+
+      expect(question.view.value!.options).toHaveLength(3)
+      expect(question.view.value!.moreLater).toBeUndefined()
     })
 
     it('grades by the quality the item asks, in no key', () => {
@@ -438,7 +468,17 @@ describe('useGeneratedQuestion', () => {
       await flushPromises()
 
       expect(question.prompt.value).toBe('Que tipo de acorde é este?')
-      expect(question.view.value!.options.map((option) => option.label)).toEqual(['Maior', 'Menor', 'Com sétima (7)'])
+      expect(question.view.value!.options.map((option) => option.label)).toEqual(['Maior', 'Menor', 'Dominante 7'])
+      expect(question.view.value!.moreLater).toBe('Mais tipos depois')
+      i18n.global.locale.value = 'en'
+    })
+
+    it('in Portuguese, names the sevenths as a Brazilian musician does', async () => {
+      i18n.global.locale.value = 'pt-BR'
+      const question = setUp(quality('minor7', ['minor', 'dominant7', 'minor7', 'major7']))
+      await flushPromises()
+
+      expect(question.view.value!.options.map((option) => option.label)).toEqual(['Menor', 'Dominante 7', 'Menor 7', 'Maior 7'])
       i18n.global.locale.value = 'en'
     })
   })
