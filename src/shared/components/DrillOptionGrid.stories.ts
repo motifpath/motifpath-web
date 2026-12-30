@@ -61,6 +61,24 @@ export const KeyAnswers: Story = {
   },
 }
 
+/** Three options and a locked row saying more come later: its lock is no key, and 4 answers nothing. */
+export const MoreLater: Story = {
+  args: {
+    options: [
+      { value: 'major', label: 'Major' },
+      { value: 'minor', label: 'Minor' },
+      { value: 'dominant7', label: 'Dominant seventh (7)' },
+    ],
+    moreLater: 'More kinds unlock later',
+  },
+  play: async ({ canvas, userEvent }) => {
+    await expect(canvas.getByText('More kinds unlock later')).toBeVisible()
+    await expect(canvas.getAllByRole('button')).toHaveLength(3)
+    await userEvent.keyboard('4')
+    for (const button of canvas.getAllByRole('button')) await expect(button).toHaveAttribute('aria-pressed', 'false')
+  },
+}
+
 export const LongPortuguese: Story = {
   args: {
     options: [

@@ -7,6 +7,7 @@
  * unnamed boxes or of chord symbols. Nothing sets the right option
  * apart before then. Once graded, the right option and a wrong pick are marked and the rest lock.
  */
+import { Lock } from 'lucide-vue-next'
 import { computed } from 'vue'
 
 import type { components } from '@/api/generated/core-domain'
@@ -48,6 +49,8 @@ const props = defineProps<{
   reveal: { right: string } | null
   /** Whether the options take no answer, such as while the question's sound is missing. */
   locked: boolean
+  /** A locked row under the options saying more will be offered later; it is no option, so it has a lock for a key and takes no answer. */
+  moreLater?: string
 }>()
 
 const choice = defineModel<string | null>('choice', { required: true })
@@ -119,5 +122,20 @@ useOptionKeys({
         @click="choose(option.value)"
       />
     </template>
+    <div
+      v-if="moreLater"
+      data-test="more-later"
+      class="flex min-h-[56px] w-full items-center gap-3 rounded-lg border border-border bg-surface px-4 py-3"
+    >
+      <span
+        data-test="key-hint"
+        aria-hidden="true"
+        class="flex size-[28px] shrink-0 items-center justify-center rounded-md bg-surface-sunken text-ink-muted"
+      >
+        <Lock data-test="more-later-lock" :size="16" />
+      </span>
+      <!-- Muted rather than faded: it is text to read, so it keeps its contrast. -->
+      <span class="min-w-0 flex-1 text-base text-ink-muted">{{ moreLater }}</span>
+    </div>
   </div>
 </template>
