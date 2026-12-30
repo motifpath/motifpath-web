@@ -565,7 +565,8 @@ export interface components {
          *     - heard_progression:<progression key> — a drill progression of 2 to 4 bars recognised by
          *       ear. The key is picked each time.
          *     - heard_chord_quality:<quality> — a chord's quality recognised by ear, one chord heard
-         *       alone: major, minor, dominant7, diminished or augmented. The root is picked each time.
+         *       alone: major, minor, dominant7, minor7, major7, diminished or augmented. The root is
+         *       picked each time.
          *     - chord_voicing:<diagram id> — playing one chord voicing cleanly, untimed.
          *     - root_fifth:<layout instrument id>:<chord> — playing a chord's root and fifth on a bass
          *       layout, cleanly, a half note each at a tempo.
@@ -869,7 +870,8 @@ export interface components {
              *     wrong answer the server made up would have if an admin created it, such as
              *     major/I-ii-IV-V); a chart, the progression's chord
              *     symbols one per bar separated by single spaces (G D Em C), for numbers_to_chart; a
-             *     quality (major, minor, dominant7, diminished, augmented) for chord_quality_by_ear. A
+             *     quality (major, minor, dominant7, minor7, major7, diminished, augmented) for
+             *     chord_quality_by_ear. A
              *     chord's root may be spelled either way (F# or Gb).
              */
             options: string[];

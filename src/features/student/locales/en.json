@@ -749,10 +749,13 @@
     "qualities": {
       "major": "Major",
       "minor": "Minor",
-      "dominant7": "With a seventh (7)",
+      "dominant7": "Dominant seventh (7)",
+      "minor7": "Minor seventh (m7)",
+      "major7": "Major seventh (maj7)",
       "diminished": "Diminished",
       "augmented": "Augmented"
-    }
+    },
+    "moreKindsLater": "More kinds unlock later"
   },
   "subjectPicker": {
     "title": "What to practise",

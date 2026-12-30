@@ -749,10 +749,13 @@
     "qualities": {
       "major": "Maior",
       "minor": "Menor",
-      "dominant7": "Com sétima (7)",
+      "dominant7": "Dominante 7",
+      "minor7": "Menor 7",
+      "major7": "Maior 7",
       "diminished": "Diminuto",
       "augmented": "Aumentado"
-    }
+    },
+    "moreKindsLater": "Mais tipos depois"
   },
   "subjectPicker": {
     "title": "O que praticar",

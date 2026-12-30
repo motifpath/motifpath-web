@@ -1650,15 +1650,14 @@
       }
     },
     {
-      "name": "chord quality by ear: five qualities once fluent",
+      "name": "chord quality by ear: four qualities once the new kinds unlock",
       "item_key": "heard_chord_quality:augmented",
       "response": {
         "response_type": "generated_choice",
         "way": "chord_quality_by_ear",
         "options": [
           "major",
-          "minor",
-          "dominant7",
+          "minor7",
           "diminished",
           "augmented"
         ],
@@ -1678,9 +1677,80 @@
             "answer": "augmented",
             "offered": [
               "major",
+              "minor7",
+              "diminished",
+              "augmented"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "chord quality by ear: right, a minor seventh picked as minor7",
+      "item_key": "heard_chord_quality:minor7",
+      "response": {
+        "response_type": "generated_choice",
+        "way": "chord_quality_by_ear",
+        "options": [
+          "minor",
+          "dominant7",
+          "minor7",
+          "major7"
+        ],
+        "choice": "minor7",
+        "latency_ms": 2100,
+        "audio_ms": 1700
+      },
+      "expected": {
+        "result": "graded",
+        "evidence": {
+          "source": "auto_graded",
+          "correct": true,
+          "latency_ms": 2100,
+          "audio_ms": 1700,
+          "answer_key": {
+            "way": "chord_quality_by_ear",
+            "answer": "minor7",
+            "offered": [
               "minor",
               "dominant7",
-              "diminished",
+              "minor7",
+              "major7"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "name": "chord quality by ear: wrong, a major seventh picked as dominant7",
+      "item_key": "heard_chord_quality:major7",
+      "response": {
+        "response_type": "generated_choice",
+        "way": "chord_quality_by_ear",
+        "options": [
+          "major",
+          "dominant7",
+          "major7",
+          "augmented"
+        ],
+        "choice": "dominant7",
+        "latency_ms": 2100,
+        "audio_ms": 1700
+      },
+      "expected": {
+        "result": "graded",
+        "evidence": {
+          "source": "auto_graded",
+          "correct": false,
+          "latency_ms": 2100,
+          "audio_ms": 1700,
+          "answer_key": {
+            "way": "chord_quality_by_ear",
+            "answer": "major7",
+            "offered": [
+              "major",
+              "dominant7",
+              "major7",
               "augmented"
             ]
           }
@@ -1767,6 +1837,27 @@
       "expected": {
         "result": "rejected",
         "reason": "response_does_not_fit_item"
+      }
+    },
+    {
+      "name": "rejected: a quality the drill does not ask",
+      "item_key": "heard_chord_quality:minor7",
+      "response": {
+        "response_type": "generated_choice",
+        "way": "chord_quality_by_ear",
+        "options": [
+          "minor",
+          "dominant7",
+          "minor7",
+          "half_diminished7"
+        ],
+        "choice": "minor7",
+        "latency_ms": 2100,
+        "audio_ms": 1700
+      },
+      "expected": {
+        "result": "rejected",
+        "reason": "invalid_choices"
       }
     }
   ]

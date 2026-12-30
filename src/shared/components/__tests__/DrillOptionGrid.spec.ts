@@ -19,7 +19,7 @@ const SYMBOL_CHARTS: DrillOption[] = [
 ]
 const CHORDS: DrillOption[] = (['C', 'Em', 'Am', 'D'] as const).map((symbol) => ({ value: symbol, label: symbol, chord: drillVoicings[symbol] }))
 
-type Props = { kind: DrillOptionKind; options: DrillOption[]; reveal: { right: string } | null; locked: boolean; choice: string | null }
+type Props = { kind: DrillOptionKind; options: DrillOption[]; reveal: { right: string } | null; locked: boolean; choice: string | null; moreLater?: string }
 
 const DEFAULTS: Props = { kind: 'text', options: NUMERALS, reveal: null, locked: false, choice: null }
 
@@ -77,6 +77,35 @@ describe('DrillOptionGrid', () => {
     const grid = mountGrid({ choice: 'IV', reveal: { right: 'vi' } })
 
     expect(states(grid)).toEqual(['locked', 'wrong', 'locked', 'right'])
+  })
+
+  describe('a locked row saying more options come later', () => {
+    const THREE = NUMERALS.slice(0, 3)
+
+    it('shows under the options, with a lock where the key would be', () => {
+      const grid = mountGrid({ options: THREE, moreLater: 'More kinds unlock later' })
+
+      const row = grid.get('[data-test="more-later"]')
+      expect(row.text()).toBe('More kinds unlock later')
+      expect(row.find('[data-test="key-hint"]').text()).toBe('')
+      expect(row.find('[data-test="more-later-lock"]').exists()).toBe(true)
+      expect(row.element.closest('button')).toBeNull()
+      expect(options(grid)).toHaveLength(3)
+    })
+
+    it('is no option: its key and a tap on it answer nothing', async () => {
+      const grid = mountGrid({ options: THREE, moreLater: 'More kinds unlock later' })
+
+      await grid.get('[data-test="more-later"]').trigger('click')
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: '4' }))
+      expect(grid.emitted('update:choice')).toBeUndefined()
+    })
+
+    it('is not shown when nothing more is to come', () => {
+      const grid = mountGrid({ options: THREE })
+
+      expect(grid.find('[data-test="more-later"]').exists()).toBe(false)
+    })
   })
 
   it('takes no answer while locked, by tap or key', async () => {

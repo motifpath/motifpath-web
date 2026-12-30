@@ -100,6 +100,12 @@ describe('DrillQuestion', () => {
     expect(mountQuestion({ ...view, instrument: 'bass' }).findAll('[data-test="drill-stimulus"] li').map((bar) => bar.text())).toEqual(['C', 'G', 'Am', 'F'])
   })
 
+  it('shows the locked row a question says more options come later in', () => {
+    const question = mountQuestion({ way: 'chart_to_numbers', instrument: 'guitar', chart: (['C', 'G', 'Am', 'F'] as const).map(chord), options: text('I-V-vi-IV', 'I-vi-IV-V'), moreLater: 'More kinds unlock later' })
+
+    expect(question.get('[data-test="more-later"]').text()).toBe('More kinds unlock later')
+  })
+
   it('plays what a hear drill asks before its options, and says when it sounds', async () => {
     const question = mountQuestion({
       way: 'cadence_then_chord',

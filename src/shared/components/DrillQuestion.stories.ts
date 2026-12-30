@@ -200,6 +200,40 @@ export const ProgressionByNumber: Story = {
   },
 }
 
+/** Hear a chord's kind: one chord alone, three kinds, and a locked row saying more kinds come later. */
+export const ChordQualityByEar: Story = {
+  args: {
+    view: {
+      way: 'chord_quality_by_ear',
+      instrument: 'guitar',
+      progression: { source: { chords: playing('Am'), chordInstrument: drillGuitar, bass: null, tempoBpm: 72 }, bars: [null], subtitle: 'One chord, alone' },
+      options: [
+        { value: 'major', label: 'Major' },
+        { value: 'minor', label: 'Minor' },
+        { value: 'dominant7', label: 'Dominant seventh (7)' },
+      ],
+      moreLater: 'More kinds unlock later',
+    },
+  },
+}
+
+/** Hear a chord's kind once every kind is asked: four kinds, the locked row gone. */
+export const ChordQualityByEarFluent: Story = {
+  args: {
+    view: {
+      way: 'chord_quality_by_ear',
+      instrument: 'guitar',
+      progression: { source: { chords: playing('Am'), chordInstrument: drillGuitar, bass: null, tempoBpm: 72 }, bars: [null], subtitle: 'One chord, alone' },
+      options: [
+        { value: 'minor', label: 'Minor' },
+        { value: 'dominant7', label: 'Dominant seventh (7)' },
+        { value: 'minor7', label: 'Minor seventh (m7)' },
+        { value: 'major7', label: 'Major seventh (maj7)' },
+      ],
+    },
+  },
+}
+
 /** Hear the chord, fluent on it: all seven numerals, in scale order. */
 export const CadenceThenChordFluent: Story = {
   args: {
